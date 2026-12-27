@@ -451,7 +451,36 @@ Promise.all([getJSON('data/index.json'), mapsReady]).then(([index]) => {
   drawSchools();
   addEventListener('hashchange', route);
   route();
+  const part = marks.find(([a]) => a.hash === location.hash);
+  if (part && !moved) { part[1].scrollIntoView(); picked = part[0]; here(); }
 }).catch(e => { console.warn(e); readError('발언 목록을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); });
+const toc = $('toc'), marks = [...toc.querySelectorAll('a')].map(a => [a, $(a.hash.slice(1))]);
+let picked = null, spot = null, moved = false;
+const tocOpen = () => toc.classList.contains('open');
+function openToc(on) { toc.classList.toggle('open', on); $('tocbtn').setAttribute('aria-expanded', on); if (on) showSpot(); }
+function showSpot() {
+  const box = $('toclist'), a = spot.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (a.top < b.top) box.scrollTop -= b.top - a.top + 12; else if (a.bottom > b.bottom) box.scrollTop += a.bottom - b.bottom + 12;
+}
+function here() {
+  let now = marks[0][0];
+  for (const [a, part] of marks) if (part.getBoundingClientRect().top <= innerHeight * .3) now = a;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) now = picked || marks[marks.length - 1][0]; else picked = null;
+  if (now === spot) return;
+  if (spot) spot.removeAttribute('aria-current');
+  now.setAttribute('aria-current', 'true');
+  spot = now;
+  showSpot();
+}
+$('tocbtn').onclick = () => openToc(!tocOpen());
+$('toclist').onclick = e => { const a = e.target.closest('a'); if (a) { openToc(false); setTimeout(() => { picked = a; here(); }); } };
+document.addEventListener('pointerdown', e => { if (!toc.contains(e.target)) openToc(false); }, true);
+toc.addEventListener('focusout', e => { if (e.relatedTarget && !toc.contains(e.relatedTarget)) openToc(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tocOpen()) { openToc(false); $('tocbtn').focus(); e.stopPropagation(); } });
+for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { passive: true, once: true });
+addEventListener('scroll', here, { passive: true });
+addEventListener('resize', here);
+new ResizeObserver(here).observe(document.body);
 
 let resize;
 addEventListener('resize', () => { clearTimeout(resize); resize = setTimeout(drawStrip, 150); });
