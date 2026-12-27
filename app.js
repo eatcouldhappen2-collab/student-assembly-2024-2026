@@ -81,6 +81,8 @@ let M, S, selected = null, primary = '2026', opener = null, quiet = false;
 const filters = { 2024: null, 2026: null };
 const yr = (s, y) => s['y' + y];
 const xy = (lon, lat) => [(lon - M.lon0) * M.k * M.cos, (M.lat1 - lat) * M.k];
+const lab = d => d.label || LAB[d.status];
+const tally = (y, st) => S.filter(s => yr(s, y).status === st && !yr(s, y).joint).length;
 const inCap = s => CAP[0] < s.lon && s.lon < CAP[2] && CAP[3] < s.lat && s.lat < CAP[1];
 function spread(P, gap) {
   P = P.map(p => [...p]);
@@ -112,7 +114,7 @@ function drawMap(svg, year, cap) {
   const items = L.map((s, i) => ({ s, x: P[i][0], y: P[i][1] }));
   for (const i of items) {
     const st = yr(i.s, year).status;
-    i.node = sv('g', { class: 'dot', role: 'button', 'aria-label': i.s.name + ', ' + year + '년 ' + LAB[st], 'data-id': i.s.id, 'data-st': st },
+    i.node = sv('g', { class: 'dot', role: 'button', 'aria-label': i.s.name + ', ' + year + '년 ' + lab(yr(i.s, year)), 'data-id': i.s.id, 'data-st': st },
       ...mark(st, i.x, i.y, r),
       sv('circle', { class: 'ring', cx: i.x, cy: i.y, r: r * 1.55, 'stroke-width': r * .5 }),
       sv('circle', { class: 'ring in', cx: i.x, cy: i.y, r: r * 1.2, 'stroke-width': r * .2 }));
@@ -126,7 +128,7 @@ function drawMap(svg, year, cap) {
   });
 }
 function record(s, y) {
-  const d = yr(s, y), out = [el('h4', { text: y + '년 ' + LAB[d.status] })];
+  const d = yr(s, y), out = [el('h4', { text: y + '년 ' + lab(d) })];
   if (d.date) out.push(el('p', { text: (d.status === 'planned' ? '소집 ' : '날짜 ') + korDay(d.date) + (d.time ? ' ' + d.time : '') }));
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   if (d.status === 'planned' && d.date && today > d.date) out.push(el('p', { class: 'warn', text: '예정일이 지났지만 아직 결과를 반영하지 못했습니다.' }));
@@ -153,7 +155,7 @@ function showTip(s, y, node) {
   t.hidden = !s;
   if (!s) return;
   const d = yr(s, y), r = node.getBoundingClientRect();
-  t.replaceChildren(el('b', { text: s.name }), el('span', { text: LAB[d.status] }), d.date ? el('span', { text: korDay(d.date) }) : '');
+  t.replaceChildren(el('b', { text: s.name }), el('span', { text: lab(d) }), d.date ? el('span', { text: korDay(d.date) }) : '');
   t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - t.offsetWidth / 2, document.documentElement.clientWidth - t.offsetWidth - 8)) + scrollX + 'px';
   t.style.top = (r.top > t.offsetHeight + 8 ? r.top - t.offsetHeight - 4 : r.bottom + 4) + scrollY + 'px';
 }
@@ -202,7 +204,7 @@ function drawRows(year) {
       filters[year] = filters[year] === st ? null : st;
       document.querySelectorAll(`#rows-${year} .filter`).forEach(b => b.setAttribute('aria-pressed', b.dataset.st === filters[year]));
       applyFilter(year);
-    } }, icon, el('span', { text: LAB[st] }), el('b', { text: list.length + '곳' }));
+    } }, icon, el('span', { text: LAB[st] }), el('b', { text: tally(year, st) + '곳' }));
     head.dataset.st = st;
     const box = el('div', { class: 'names' });
     const fill = all => {
@@ -212,7 +214,7 @@ function drawRows(year) {
         if (!narrow.matches) $('detail').scrollIntoView({ block: 'nearest' });
         toDetail();
       } })));
-      if (long) box.append(el('button', { type: 'button', class: 'all', 'aria-expanded': all, text: all ? '접기' : '모두 보기 ' + list.length + '곳', onclick: () => { fill(!all); box.querySelector('.all').focus(); } }));
+      if (long) box.append(el('button', { type: 'button', class: 'all', 'aria-expanded': all, text: all ? '접기' : '모두 보기 ' + tally(year, st) + '곳', onclick: () => { fill(!all); box.querySelector('.all').focus(); } }));
     };
     fill(false);
     return el('div', { class: 'row' }, el('h3', {}, head), box);
@@ -221,8 +223,7 @@ function drawRows(year) {
   $('rows-' + year).replaceChildren(...rows, unknown ? el('p', { class: 'unknown', text: year + '년 총회나 성명 자료를 확인하지 못한 ' + unknown + '곳은 지도에서 뺐습니다.' }) : '');
 }
 function drawIntro() {
-  const n = (y, st) => S.filter(s => yr(s, y).status === st).length;
-  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회가 열린 곳은 ${n(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 12월 ${Number(ASOF.count.slice(8))}일까지 ${n(2026, 'held')}곳에서 학생총회가 열렸고, ${n(2026, 'planned')}곳에서 더 열릴 예정입니다. 캠퍼스마다 총회를 따로 연 대학은 캠퍼스별로 셌습니다.`;
+  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회가 열린 곳은 ${tally(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 12월 ${Number(ASOF.count.slice(8))}일까지 ${tally(2026, 'held')}곳에서 학생총회가 열렸고, ${tally(2026, 'planned')}곳에서 더 열릴 예정입니다. 캠퍼스마다 총회를 따로 연 대학은 캠퍼스별로 셌고, 단국대처럼 두 캠퍼스가 함께 연 총회는 한 번으로 셌습니다.`;
 }
 document.querySelectorAll('.yearpick button').forEach(b => b.onclick = () => {
   const y = b.dataset.year;
