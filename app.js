@@ -36,7 +36,8 @@ function count(name) {
 }
 if (GOAT) {
   window.goatcounter = { path: location.pathname };
-  const s = el('script', { src: 'https://gc.zgo.at/count.js', 'data-goatcounter': 'https://' + GOAT + '.goatcounter.com/count' });
+  const s = el('script', { src: 'https://gc.zgo.at/count.v5.js', crossorigin: 'anonymous',
+    integrity: 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ', 'data-goatcounter': 'https://' + GOAT + '.goatcounter.com/count' });
   s.async = true;
   s.onload = () => waiting.splice(0).forEach(f => f());
   document.head.append(s);
