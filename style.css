@@ -176,3 +176,6 @@ footer a{color:#F8F8F4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 h2 { text-wrap: balance; }
+#tip{position:absolute;z-index:15;padding:7px 12px;background:var(--white);color:#1A1E1D;border:2px solid #1A1E1D;font-size:15px;line-height:1.4;white-space:nowrap;pointer-events:none}
+#tip b,#tip span{display:block}
+#tip b{font-size:17px}

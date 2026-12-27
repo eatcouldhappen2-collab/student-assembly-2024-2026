@@ -117,10 +117,11 @@ function drawMap(svg, year, cap) {
       sv('circle', { class: 'ring', cx: i.x, cy: i.y, r: r * 1.55, 'stroke-width': r * .5 }),
       sv('circle', { class: 'ring in', cx: i.x, cy: i.y, r: r * 1.2, 'stroke-width': r * .2 }));
   }
+  for (const i of items) i.node.onblur = () => showTip(null);
   const paint = [...items].sort((a, b) => RANK[yr(a.s, year).status] - RANK[yr(b.s, year).status]);
   svg.replaceChildren(land, ...(cap ? [] : [sv('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: C.ink, 'stroke-width': 5 })]), ...paint.map(i => i.node));
   points(svg, [...items].sort((a, b) => a.y - b.y || a.x - b.x), {
-    show: i => preview(i.s, year), leave: () => preview(null), focus: i => { if (!selected && !quiet) preview(i.s, year); },
+    show: i => showTip(i.s, year, i.node), leave: () => showTip(null), focus: i => { if (!quiet) showTip(i.s, year, i.node); },
     pick: i => { select(i.s, year, i.node); reveal(i.node); toDetail(); }
   });
 }
@@ -146,16 +147,19 @@ function fillDetail(s) {
 function lightUp(cls, id) {
   document.querySelectorAll('.mapbox .dot').forEach(n => n.classList.toggle(cls, n.dataset.id === id));
 }
-let pinned = '2026';
-function preview(s, y) {
-  if (narrow.matches) return;
-  primary = s ? y : pinned;
+function showTip(s, y, node) {
+  const t = $('tip');
   lightUp('hov', s && s.id);
-  fillDetail(s || selected);
+  t.hidden = !s;
+  if (!s) return;
+  const d = yr(s, y), r = node.getBoundingClientRect();
+  t.replaceChildren(el('b', { text: s.name }), el('span', { text: LAB[d.status] }), d.date ? el('span', { text: korDay(d.date) }) : '');
+  t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - t.offsetWidth / 2, document.documentElement.clientWidth - t.offsetWidth - 8)) + scrollX + 'px';
+  t.style.top = (r.top > t.offsetHeight + 8 ? r.top - t.offsetHeight - 4 : r.bottom + 4) + scrollY + 'px';
 }
 function select(s, y, from) {
   if (from) opener = from;
-  selected = s; primary = pinned = y;
+  selected = s; primary = y;
   fillDetail(s);
   lightUp('sel', s && s.id);
   $('detail').classList.toggle('open', !!s);
@@ -172,7 +176,7 @@ const toDetail = () => $('detailbody').focus({ preventScroll: true });
 function close() {
   const id = selected.id, visible = n => n && n.isConnected && n.getClientRects().length;
   const back = visible(opener) ? opener : [...document.querySelectorAll(`[data-id="${id}"]`)].find(visible);
-  select(null, pinned);
+  select(null, primary);
   if (!back) return;
   quiet = true;
   back.focus({ preventScroll: true });
@@ -224,7 +228,7 @@ document.querySelectorAll('.yearpick button').forEach(b => b.onclick = () => {
   const y = b.dataset.year;
   document.querySelectorAll('.yearpick button').forEach(o => o.setAttribute('aria-pressed', o === b));
   $('maps').dataset.show = y;
-  if (selected) select(selected, y); else primary = pinned = y;
+  if (selected) select(selected, y); else primary = y;
 });
 const mapsReady = Promise.all([getJSON('data/map.json'), getJSON('data/schools.json')]).then(([m, s]) => {
   M = m; S = s;
