@@ -1,3 +1,4 @@
+/*! (c) 2026 @normalization4 (Threads). 인용할 때는 계정 이름과 페이지 주소를 밝혀 주세요. 통째로 옮겨 싣는 것은 허락하지 않습니다. */
 'use strict';
 const GOAT = "";
 const CONTACT = "";
@@ -21,6 +22,12 @@ const num = n => n.toLocaleString('ko-KR');
 const isWeb = u => /^https?:\/\//i.test(u);
 const korDay = d => { const [, m, day] = d.split('-').map(Number); return m + '월 ' + day + '일'; };
 const narrow = matchMedia('(max-width:899.98px)');
+addEventListener('copy', e => {
+  const t = String(getSelection());
+  if (t.length < 80 || !e.clipboardData || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  e.clipboardData.setData('text/plain', t + '\n\n출처: 2024년과 2026년 학생총회 전격 비교, 스레드 @normalization4\n' + location.origin + location.pathname);
+  e.preventDefault();
+});
 const waiting = [];
 function count(name) {
   if (!GOAT) return;
@@ -121,7 +128,9 @@ function drawMap(svg, year, cap) {
   }
   for (const i of items) i.node.onblur = () => showTip(null);
   const paint = [...items].sort((a, b) => RANK[yr(a.s, year).status] - RANK[yr(b.s, year).status]);
-  svg.replaceChildren(land, ...(cap ? [] : [sv('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: C.ink, 'stroke-width': 5 })]), ...paint.map(i => i.node));
+  const by = sv('text', { x: cap ? x1 - 2 : M.w - 8, y: cap ? y0 + 6.5 : 1000, 'text-anchor': 'end', 'font-size': cap ? 4.6 : 25, 'font-weight': 700, fill: C.ink, 'fill-opacity': .7 });
+  by.textContent = '@normalization4';
+  svg.replaceChildren(land, ...(cap ? [] : [sv('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: C.ink, 'stroke-width': 5 })]), by, ...paint.map(i => i.node));
   points(svg, [...items].sort((a, b) => a.y - b.y || a.x - b.x), {
     show: i => showTip(i.s, year, i.node), leave: () => showTip(null), focus: i => { if (!quiet) showTip(i.s, year, i.node); },
     pick: i => { select(i.s, year, i.node); reveal(i.node); toDetail(); }
