@@ -1,6 +1,6 @@
 /*! (c) 2026 @normalization4 (Threads). 인용할 때는 계정 이름과 페이지 주소를 밝혀 주세요. 통째로 옮겨 싣는 것은 허락하지 않습니다. */
 'use strict';
-const GOAT = "";
+const GOAT = "normalization4";
 const CONTACT = "";
 const ASOF = { count: "2026-12-27", page: "2026-12-28" };
 
@@ -35,6 +35,7 @@ function count(name) {
   if (window.goatcounter && window.goatcounter.count) send(); else waiting.push(send);
 }
 if (GOAT) {
+  window.goatcounter = { path: location.pathname };
   const s = el('script', { src: 'https://gc.zgo.at/count.js', 'data-goatcounter': 'https://' + GOAT + '.goatcounter.com/count' });
   s.async = true;
   s.onload = () => waiting.splice(0).forEach(f => f());
