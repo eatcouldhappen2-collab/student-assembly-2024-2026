@@ -99,7 +99,7 @@ body.sheet{padding-bottom:45vh}
 #strip .dot.hov circle,#strip .dot.sel circle,#strip .dot:focus-visible circle{stroke:var(--fg)}
 #stripinfo{min-height:1.7em;margin:12px 0 0;font-size:17px;font-weight:700;line-height:1.7}
 .two>p{margin:0;font-size:17px;line-height:1.7}
-#strip+#stripinfo+.two{margin-top:28px;gap:24px 48px}
+#strip+#stripinfo+.two{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));margin-top:28px;gap:24px 64px}
 
 .alt{background:var(--alt)}
 .counts{display:flex;flex-direction:column;gap:22px}

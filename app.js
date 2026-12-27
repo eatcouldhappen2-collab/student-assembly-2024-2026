@@ -129,7 +129,7 @@ function record(s, y) {
   const d = yr(s, y), out = [el('h4', { text: y + '년 ' + LAB[d.status] })];
   if (d.date) out.push(el('p', { text: (d.status === 'planned' ? '소집 ' : '날짜 ') + korDay(d.date) + (d.time ? ' ' + d.time : '') }));
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
-  if (d.status === 'planned' && d.date && today > d.date) out.push(el('p', { class: 'warn', text: '아직 결과를 반영하지 못했습니다.' }));
+  if (d.status === 'planned' && d.date && today > d.date) out.push(el('p', { class: 'warn', text: '예정일이 지났지만 아직 결과를 반영하지 못했습니다.' }));
   const has = v => typeof v === 'number';
   const people = [has(d.people) && '모인 인원 ' + num(d.people) + '명', has(d.quorum) && '정족수 ' + num(d.quorum) + '명'].filter(Boolean);
   if (people.length) out.push(el('p', { text: people.join(', ') }));
@@ -218,11 +218,11 @@ function drawRows(year) {
     return el('div', { class: 'row' }, el('h3', {}, head), box);
   });
   const unknown = S.filter(s => yr(s, year).status === 'unknown').length;
-  $('rows-' + year).replaceChildren(...rows, unknown ? el('p', { class: 'unknown', text: '자료가 없는 ' + unknown + '곳은 지도에서 뺐습니다.' }) : '');
+  $('rows-' + year).replaceChildren(...rows, unknown ? el('p', { class: 'unknown', text: year + '년 총회나 성명 자료를 확인하지 못한 ' + unknown + '곳은 지도에서 뺐습니다.' }) : '');
 }
 function drawIntro() {
   const n = (y, st) => S.filter(s => yr(s, y).status === st).length;
-  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회를 연 대학은 ${n(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 ${Number(ASOF.count.slice(8))}일까지 ${n(2026, 'held')}곳이 총회를 열었고, ${n(2026, 'planned')}곳이 더 열 예정입니다. 같은 대학이라도 캠퍼스별로 따로 열었으면 각각 셌습니다.`;
+  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회가 열린 곳은 ${n(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 12월 ${Number(ASOF.count.slice(8))}일까지 ${n(2026, 'held')}곳에서 학생총회가 열렸고, ${n(2026, 'planned')}곳에서 더 열릴 예정입니다. 캠퍼스마다 총회를 따로 연 대학은 캠퍼스별로 셌습니다.`;
 }
 document.querySelectorAll('.yearpick button').forEach(b => b.onclick = () => {
   const y = b.dataset.year;
@@ -355,7 +355,7 @@ function drawList(goto) {
       for (const x of e.host ? e.host.flatMap(d => d.s) : e.d.s) places += lc(x[0]).split(w).length - 1;
     }
     const rest = entries.length - speeches;
-    $('found').textContent = entries.length ? `‘${q}’: 발언 ${num(speeches)}건${rest ? `, 진행 말 ${rest}묶음` : ''}에서 ${num(places)}번 나옵니다.` : `‘${q}’: 찾는 말이 없습니다. 받아쓰는 과정에서 다르게 적혔을 수 있습니다.`;
+    $('found').textContent = entries.length ? `‘${q}’: 발언 ${num(speeches)}건${rest ? `과 진행 발언 ${rest}묶음` : ''}에서 모두 ${num(places)}번 나옵니다.` : `‘${q}’: 찾는 말이 없습니다. 받아쓰는 과정에서 다르게 적혔을 수 있습니다.`;
   } else $('found').textContent = '';
   $('opens').disabled = !plain || !!q;
   $('order').textContent = q ? '찾는 말이 나온 발언만 보입니다.' : school.place ? school.place.join(' 발언 다음에 ') + ' 발언이 나옵니다.' : '총회 진행 순서입니다.';
