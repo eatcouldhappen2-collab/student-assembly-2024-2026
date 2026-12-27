@@ -119,10 +119,14 @@ body.sheet{padding-bottom:45vh}
 .pair .note{margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--sub)}
 .bars{display:flex;flex-direction:column;gap:6px}
 .bar{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;font-size:15px}
-.bar>div{display:flex;align-items:center;gap:10px}
+.bar>div{display:flex;align-items:center;gap:10px;padding-right:12px}
 .bar i{display:block;height:22px}
 .bar i.old{background:var(--old)}.bar i.new{background:var(--new)}
-.bar b{font-size:20px}
+.bar i.line{box-sizing:border-box;background:none;border:2px solid var(--new)}
+.two>.pairs{margin-top:0}
+.two>.pairs .pair{grid-template-columns:minmax(0,1fr);padding:14px 0}
+.two>.pairs .pair:first-child{border-top:0;padding-top:0}
+.bar b{font-size:20px;white-space:nowrap}
 
 .green{background:var(--green);color:#F8F8F4}
 .green p{font-size:17px}
