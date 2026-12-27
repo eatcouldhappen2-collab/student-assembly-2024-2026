@@ -102,11 +102,9 @@ body.sheet{padding-bottom:45vh}
 #strip+#stripinfo+.two{margin-top:28px;gap:24px 48px}
 
 .alt{background:var(--alt)}
-.countgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:56px 64px;margin-top:36px}
 .counts{display:flex;flex-direction:column;gap:22px}
-.counts h3,.pair h3{margin:0;line-height:1.35}
-.counts h3{font-size:24px}
-.counts .note{margin:8px 0 0;font-size:16px;line-height:1.65;color:var(--sub)}
+.pair h3{margin:0;line-height:1.35}
+.lead+.note{margin:14px 0 0;max-width:660px;font-size:16px;line-height:1.65;color:var(--sub)}
 .count{display:flex;flex-direction:column;gap:10px}
 .count p{margin:0;font-size:17px}
 .squares{display:block;width:100%}
