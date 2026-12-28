@@ -2,7 +2,7 @@
 'use strict';
 const GOAT = "normalization4";
 const CONTACT = "";
-const ASOF = { count: "12월 29일 1시", page: "2026-12-29" };
+const ASOF = { count: "12월 29일 2시", page: "2026-12-29" };
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {
@@ -234,7 +234,7 @@ function drawRows(year) {
   $('rows-' + year).replaceChildren(...rows, unknown ? el('p', { class: 'unknown', text: year + '년 총회나 성명 자료를 확인하지 못한 ' + unknown + '곳은 지도에서 뺐습니다.' }) : '');
 }
 function drawIntro() {
-  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회가 열린 곳은 ${tally(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 ${ASOF.count}까지 ${tally(2026, 'held')}곳에서 학생총회가 열렸습니다. 이 가운데 강원대 춘천캠퍼스, 경북대, 경성대, 경희대 국제캠퍼스, 광운대, 광주교대, 금오공대, 대구대, 부경대, 삼육대, 세종대, 영남대, 용인대, 인천대, 전북대, 총신대, 한국공학대, 한국교원대, 한국기술교육대, 한국외대 글로벌캠퍼스, 한성대, KAIST 스물두 곳은 28일에 개회했고, 명지대 자연캠퍼스는 28일 오후 1시에 모여 29일 0시 50분에 개회했습니다. 28일에 정족수를 기다리던 학교를 포함해 ${tally(2026, 'planned')}곳에서 더 열릴 예정입니다. 캠퍼스마다 총회를 따로 연 대학은 캠퍼스별로 셌고, 단국대처럼 두 캠퍼스가 함께 연 총회는 한 번으로 셌습니다.`;
+  $('intro').textContent = `2024년 12월 비상계엄 이후 학생총회가 열린 곳은 ${tally(2024, 'held')}곳이었습니다. 2026년 12월 대법원장 탄핵소추 이후에는 ${ASOF.count}까지 ${tally(2026, 'held')}곳에서 학생총회가 열렸습니다. 이 가운데 강원대 춘천캠퍼스, 경북대, 경성대, 경희대 국제캠퍼스, 광운대, 광주교대, 금오공대, 대구대, 부경대, 삼육대, 세종대, 영남대, 용인대, 인천대, 전북대, 총신대, 한국공학대, 한국교원대, 한국기술교육대, 한국외대 글로벌캠퍼스, 한성대, KAIST 스물두 곳은 28일에 개회했고, 명지대 자연캠퍼스와 한림대는 28일 오후에 모여 29일 0시 50분과 1시 44분에 각각 개회했습니다. 28일에 정족수를 기다리던 학교를 포함해 ${tally(2026, 'planned')}곳에서 더 열릴 예정입니다. 캠퍼스마다 총회를 따로 연 대학은 캠퍼스별로 셌고, 단국대처럼 두 캠퍼스가 함께 연 총회는 한 번으로 셌습니다.`;
 }
 document.querySelectorAll('.yearpick button').forEach(b => b.onclick = () => {
   const y = b.dataset.year;
