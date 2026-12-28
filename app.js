@@ -2,7 +2,7 @@
 'use strict';
 const GOAT = "normalization4";
 const CONTACT = "";
-const ASOF = { count: "12월 28일 오후 11시 10분", page: "2026-12-28" };
+const ASOF = { count: "12월 28일 오후 11시 40분", page: "2026-12-28" };
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {
