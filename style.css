@@ -25,7 +25,11 @@ h2{font-size:clamp(30px,3.6vw,46px);line-height:1.15}
 .title{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 48px}
 h1{flex:999 1 auto;font-size:clamp(38px,8.2vw,108px);line-height:1.06}
 h1 small{font-size:.42em;white-space:nowrap}
-#intro{flex:1 1 300px;margin:0;max-width:660px;font-size:18px;line-height:1.7;font-weight:500}
+#intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 64px;margin-top:28px;font-size:17px;line-height:1.7;font-weight:500}
+#intro h2{font-size:26px}
+#intro p{margin:10px 0 0;max-width:600px}
+#intro ul{margin:10px 0 0;padding-left:1.1em;max-width:600px}
+#intro a{color:inherit}
 .yearpick{display:flex;gap:10px;margin-top:28px}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .yearpick button,.btns button{min-height:48px;padding:0 20px;border:2px solid currentColor;background:transparent;font-weight:700;font-size:17px}
@@ -111,6 +115,7 @@ body.sheet{padding-bottom:45vh}
 .count p{margin:0;font-size:17px}
 .squares{display:block;width:100%}
 .squares rect{fill:none;stroke-width:2}
+.squares .na{stroke-dasharray:3 3}
 .squares.old rect{stroke:var(--old)}.squares.old .on{fill:var(--old)}
 .squares.new rect{stroke:var(--new)}.squares.new .on{fill:var(--new)}
 .squares.yellow rect{stroke:var(--y)}.squares.yellow .on{fill:var(--y)}
@@ -204,3 +209,5 @@ body{padding-right:212px}
 footer .wrap{padding-bottom:108px}
 }
 @media (max-width:899.98px){body.sheet #toc{display:none}}
+
+.counts>.note{margin:0;font-size:16px;line-height:1.65;color:var(--sub)}
