@@ -255,15 +255,15 @@ function drawStrip() {
   const width = $('strip').clientWidth;
   if (!W || width === stripWidth) return;
   stripWidth = width;
-  const wide = width >= 700, L = 50, R = 28, hours = Math.max(9, Math.ceil(Math.max(...W.map(w => w.min)) / 60));
+  const wide = width >= 700, L = 50, R = 28, hours = Math.max(9, Math.ceil(Math.max(...W.filter(w => !w.off).map(w => w.min)) / 60));
   const X = m => L + m / (hours * 60) * (width - L - R);
   const rows = ['2024', '2026'].map(year => {
-    const put = [], list = W.filter(w => w.year === year).sort((a, b) => a.min - b.min).map(w => {
+    const put = [], mine = W.filter(w => w.year === year), list = mine.filter(w => !w.off).sort((a, b) => a.min - b.min).map(w => {
       const x = X(w.min); let k = 0;
       for (let n = 1; put.some(p => p.k === k && Math.abs(p.x - x) < 18); n++) k = n % 2 ? (n + 1) / 2 : -n / 2;
       const p = { w, x, k }; put.push(p); return p;
     });
-    return { year, list, up: Math.max(0, ...list.map(p => -p.k)), down: Math.max(0, ...list.map(p => p.k)), med: median(list.map(p => p.w.min)) };
+    return { year, list, up: Math.max(0, ...list.map(p => -p.k)), down: Math.max(0, ...list.map(p => p.k)), med: median(mine.map(w => w.min)) };
   });
   let top = 0;
   for (const r of rows) { r.label = top + 20; r.y = top + 46 + r.up * 19; top = r.y + r.down * 19 + 30; }
